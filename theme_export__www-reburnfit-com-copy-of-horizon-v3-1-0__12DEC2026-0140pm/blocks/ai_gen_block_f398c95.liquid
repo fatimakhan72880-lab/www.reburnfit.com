@@ -1,0 +1,417 @@
+{% doc %}
+  @prompt
+    Create a lightweight Countdown Banner section for a collection page.
+    
+    Design
+    
+    Full-width bar, black background (#000), white text.
+    
+    Centered content; large bold numbers.
+    
+    Mobile-first and fully responsive: numbers stack on mobile, inline on desktop.
+    
+    Function
+    
+    Displays: Days • Hours • Minutes • Seconds (with labels).
+    
+    Updates every second with vanilla JS (no external libraries).
+    
+    When time reaches 0, replace timer with a customizable ‘Deal ended’ message (option to auto-hide the section).
+    
+    Accessibility & Performance
+    
+    Semantic <section> with aria-live="polite" for the timer.
+    
+    High contrast, keyboard-focus styles, and defer the script.
+    
+    Section Settings (Schema)
+    
+    end_datetime (datetime-local) – required.
+    
+    pre_text (optional small text above timer).
+    
+    headline (optional, default: “Limited Time”).
+    
+    ended_text (default: “This offer has ended”).
+    
+    show_button (boolean), button_label, button_url (optional).
+    
+    padding_top / padding_bottom, margin_top / margin_bottom, text_align (center/left/right).
+    
+    Notes
+    
+    Use theme fonts and units (rem).
+    
+    No jQuery. Keep code under ~2KB.
+    
+    Compatible with collection templates, make it smaller, it should be as width as the page
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-countdown-banner-{{ ai_gen_id }} {
+    background-color: #000000;
+    color: #ffffff;
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+    padding: {{ block.settings.padding_top }}rem 1rem {{ block.settings.padding_bottom }}rem;
+    text-align: {{ block.settings.text_align }};
+  }
+
+  .ai-countdown-banner__container-{{ ai_gen_id }} {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+
+  .ai-countdown-banner__pre-text-{{ ai_gen_id }} {
+    font-size: 0.75rem;
+    margin-bottom: 0.25rem;
+    opacity: 0.8;
+  }
+
+  .ai-countdown-banner__headline-{{ ai_gen_id }} {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  .ai-countdown-banner__timer-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .ai-countdown-banner__time-unit-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 2.5rem;
+  }
+
+  .ai-countdown-banner__number-{{ ai_gen_id }} {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.125rem;
+  }
+
+  .ai-countdown-banner__label-{{ ai_gen_id }} {
+    font-size: 0.625rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.8;
+  }
+
+  .ai-countdown-banner__separator-{{ ai_gen_id }} {
+    font-size: 1rem;
+    opacity: 0.6;
+  }
+
+  .ai-countdown-banner__ended-{{ ai_gen_id }} {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .ai-countdown-banner__button-{{ ai_gen_id }} {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background-color: #ffffff;
+    color: #000000;
+    text-decoration: none;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-top: 0.75rem;
+  }
+
+  .ai-countdown-banner__button-{{ ai_gen_id }}:hover {
+    background-color: #f0f0f0;
+  }
+
+  .ai-countdown-banner__button-{{ ai_gen_id }}:focus {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  .ai-countdown-banner--hidden-{{ ai_gen_id }} {
+    display: none;
+  }
+
+  @media screen and (min-width: 768px) {
+    .ai-countdown-banner__headline-{{ ai_gen_id }} {
+      font-size: 1.25rem;
+    }
+
+    .ai-countdown-banner__number-{{ ai_gen_id }} {
+      font-size: 2rem;
+    }
+
+    .ai-countdown-banner__timer-{{ ai_gen_id }} {
+      flex-wrap: nowrap;
+      gap: 1rem;
+    }
+
+    .ai-countdown-banner__time-unit-{{ ai_gen_id }} {
+      min-width: 3rem;
+    }
+  }
+{% endstyle %}<countdown-banner-{{ ai_gen_id }}
+  class="ai-countdown-banner-{{ ai_gen_id }}"
+  data-end-time="{{ block.settings.end_datetime }}"
+  data-auto-hide="{{ block.settings.auto_hide_when_ended }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-countdown-banner__container-{{ ai_gen_id }}">
+    {% if block.settings.pre_text != blank %}
+      <div class="ai-countdown-banner__pre-text-{{ ai_gen_id }}">
+        {{ block.settings.pre_text }}
+      </div>
+    {% endif %}
+
+    {% if block.settings.headline != blank %}
+      <h2 class="ai-countdown-banner__headline-{{ ai_gen_id }}">
+        {{ block.settings.headline }}
+      </h2>
+    {% endif %}<div class="ai-countdown-banner__content-{{ ai_gen_id }}" aria-live="polite">
+      <div class="ai-countdown-banner__timer-{{ ai_gen_id }}">
+        <div class="ai-countdown-banner__time-unit-{{ ai_gen_id }}">
+          <div class="ai-countdown-banner__number-{{ ai_gen_id }}" data-days>00</div>
+          <div class="ai-countdown-banner__label-{{ ai_gen_id }}">Days</div>
+        </div>
+        <div class="ai-countdown-banner__separator-{{ ai_gen_id }}">•</div>
+        
+        <div class="ai-countdown-banner__time-unit-{{ ai_gen_id }}">
+          <div class="ai-countdown-banner__number-{{ ai_gen_id }}" data-hours>00</div>
+          <div class="ai-countdown-banner__label-{{ ai_gen_id }}">Hours</div>
+        </div>
+        
+        <div class="ai-countdown-banner__separator-{{ ai_gen_id }}">•</div>
+        
+        <div class="ai-countdown-banner__time-unit-{{ ai_gen_id }}">
+          <div class="ai-countdown-banner__number-{{ ai_gen_id }}" data-minutes>00</div>
+          <div class="ai-countdown-banner__label-{{ ai_gen_id }}">Minutes</div>
+        </div>
+        
+        <div class="ai-countdown-banner__separator-{{ ai_gen_id }}">•</div>
+        
+        <div class="ai-countdown-banner__time-unit-{{ ai_gen_id }}">
+          <div class="ai-countdown-banner__number-{{ ai_gen_id }}" data-seconds>00</div>
+          <div class="ai-countdown-banner__label-{{ ai_gen_id }}">Seconds</div>
+        </div>
+      </div>
+
+      <div class="ai-countdown-banner__ended-{{ ai_gen_id }}" style="display: none;">
+        {{ block.settings.ended_text }}
+      </div>
+    </div>
+
+    {% if block.settings.show_button and block.settings.button_url != blank %}
+      <a 
+        href="{{ block.settings.button_url }}" 
+        class="ai-countdown-banner__button-{{ ai_gen_id }}"
+      >
+        {{ block.settings.button_label }}
+      </a>
+    {% endif %}
+  </div>
+</countdown-banner-{{ ai_gen_id }}><script>
+  (function() {
+    class CountdownBanner{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.endTime = null;
+        this.interval = null;
+        this.autoHide = this.dataset.autoHide === 'true';
+      }
+
+      connectedCallback() {
+        const endTimeStr = this.dataset.endTime;
+        if (!endTimeStr) return;
+
+        this.endTime = new Date(endTimeStr).getTime();
+        this.elements = {
+          timer: this.querySelector('.ai-countdown-banner__timer-{{ ai_gen_id }}'),
+          ended: this.querySelector('.ai-countdown-banner__ended-{{ ai_gen_id }}'),
+          days: this.querySelector('[data-days]'),
+          hours: this.querySelector('[data-hours]'),
+          minutes: this.querySelector('[data-minutes]'),
+          seconds: this.querySelector('[data-seconds]')
+        };
+
+        this.updateCountdown();
+        this.interval = setInterval(() => this.updateCountdown(), 1000);}
+
+      disconnectedCallback() {
+        if (this.interval) {
+          clearInterval(this.interval);
+        }
+      }
+
+      updateCountdown() {
+        const now = new Date().getTime();
+        const timeLeft = this.endTime - now;
+
+        if (timeLeft <= 0) {
+          this.showEndedState();
+          return;
+        }
+
+        const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+        this.elements.days.textContent = this.padZero(days);
+        this.elements.hours.textContent = this.padZero(hours);
+        this.elements.minutes.textContent = this.padZero(minutes);
+        this.elements.seconds.textContent = this.padZero(seconds);
+      }
+
+      showEndedState() {
+        if (this.interval) {
+          clearInterval(this.interval);
+          this.interval = null;
+        }
+
+        this.elements.timer.style.display = 'none';
+        this.elements.ended.style.display = 'block';
+
+        if (this.autoHide) {
+          setTimeout(() => {
+            this.classList.add('ai-countdown-banner--hidden-{{ ai_gen_id }}');
+          }, 3000);
+        }
+      }
+
+      padZero(num) {
+        return num.toString().padStart(2, '0');
+      }
+    }
+
+    customElements.define('countdown-banner-{{ ai_gen_id }}', CountdownBanner{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Countdown banner",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Timer settings"
+    },
+    {
+      "type": "text",
+      "id": "end_datetime",
+      "label": "End date and time",
+      "info": "Format: YYYY-MM-DDTHH:MM (e.g., 2024-12-31T23:59)"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_hide_when_ended",
+      "label": "Auto-hide when timer ends",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "pre_text",
+      "label": "Pre-text"
+    },
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Headline",
+      "default": "Limited Time"
+    },
+    {
+      "type": "text",
+      "id": "ended_text",
+      "label": "Ended message",
+      "default": "This offer has ended"
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_button",
+      "label": "Show button",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.5,
+      "unit": "rem",
+      "label": "Padding top",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.5,
+      "unit": "rem",
+      "label": "Padding bottom",
+      "default": 1
+    }
+  ],
+  "presets": [
+    {
+      "name": "Countdown banner"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}
